@@ -11,8 +11,8 @@ android {
         applicationId "cn.xfangfang.wiliwili.android"
         minSdk 23          // Android 6.0, covers most TV boxes
         targetSdk 34
-        versionCode 1
-        versionName "0.1-dev"
+        versionCode 2
+        versionName "1.6.0-android"
 
         externalNativeBuild {
             cmake {
