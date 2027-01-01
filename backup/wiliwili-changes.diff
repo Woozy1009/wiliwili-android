@@ -1,0 +1,128 @@
+﻿diff --git a/library/borealis b/library/borealis
+--- a/library/borealis
++++ b/library/borealis
+@@ -1 +1 @@
+-Subproject commit 5f08b286f3df737f3321d2247a6fe633fcead03c
++Subproject commit 5f08b286f3df737f3321d2247a6fe633fcead03c-dirty
+diff --git a/library/cpr b/library/cpr
+index ef35a61..9c71db3 160000
+--- a/library/cpr
++++ b/library/cpr
+@@ -1 +1 @@
+-Subproject commit ef35a614f1feb6ba0d4de13b1950bcaf7faad060
++Subproject commit 9c71db3a2b36c999ee698751a89cc6af3ee33e87-dirty
+diff --git a/wiliwili/include/view/mpv_core.hpp b/wiliwili/include/view/mpv_core.hpp
+index 3316596..403f06a 100644
+--- a/wiliwili/include/view/mpv_core.hpp
++++ b/wiliwili/include/view/mpv_core.hpp
+@@ -370,6 +370,10 @@ public:
+     inline static std::string PLAYER_HWDEC_METHOD = "vita-copy";
+ #elif defined(PS4)
+     inline static std::string PLAYER_HWDEC_METHOD = "no";
++#elif defined(ANDROID)
++    // Android: use MediaCodec hardware decoding (mpv "mediacodec" via
++    // gpunext/vaapi-free path). Falls back gracefully if unsupported.
++    inline static std::string PLAYER_HWDEC_METHOD = "mediacodec";
+ #else
+     inline static std::string PLAYER_HWDEC_METHOD = "auto-safe";
+ #endif
+diff --git a/wiliwili/source/main.cpp b/wiliwili/source/main.cpp
+index 06f6e54..275486c 100644
+--- a/wiliwili/source/main.cpp
++++ b/wiliwili/source/main.cpp
+@@ -15,7 +15,7 @@
+ #include "utils/activity_helper.hpp"
+ #include "view/mpv_core.hpp"
+ 
+-#ifdef IOS
++#if defined(IOS) || defined(ANDROID)
+ #include <SDL2/SDL_main.h>
+ #endif
+ 
+diff --git a/wiliwili/source/utils/config_helper.cpp b/wiliwili/source/utils/config_helper.cpp
+index 3ff65de..1f60daa 100644
+--- a/wiliwili/source/utils/config_helper.cpp
++++ b/wiliwili/source/utils/config_helper.cpp
+@@ -4,6 +4,11 @@
+ 
+ #ifdef IOS
+ #include <CoreFoundation/CoreFoundation.h>
++#elif defined(ANDROID)
++#include <unistd.h>
++#include <sys/stat.h>
++#include <SDL2/SDL.h>
++#include <borealis/platforms/desktop/desktop_platform.hpp>
+ #elif defined(__APPLE__) || defined(__linux__) || defined(_WIN32)
+ #include <unistd.h>
+ #include <borealis/platforms/desktop/desktop_platform.hpp>
+@@ -192,7 +197,7 @@ std::unordered_map<SettingItem, ProgramOption> ProgramConfig::SETTING_MAP = {
+     {SettingItem::PLAYER_HIGHLIGHT_BAR, {"player_highlight_bar", {}, {}, 0}},
+     {SettingItem::PLAYER_SKIP_OPENING_CREDITS, {"player_skip_opening_credits", {}, {}, 1}},
+     {SettingItem::PLAYER_LOW_QUALITY, {"player_low_quality", {}, {}, 1}},
+-#if defined(IOS) || defined(__PSV__) || defined(__SWITCH__)
++#if defined(IOS) || defined(__PSV__) || defined(__SWITCH__) || defined(ANDROID)
+     {SettingItem::PLAYER_HWDEC, {"player_hwdec", {}, {}, 1}},
+ #else
+     {SettingItem::PLAYER_HWDEC, {"player_hwdec", {}, {}, 0}},
+@@ -516,6 +521,8 @@ void ProgramConfig::load() {
+ 
+     // 初始化自定义手柄按键映射
+ #ifdef IOS
++#elif defined(ANDROID)
++    // Android: SDL handles gamepad mapping via its own database
+ #elif defined(__APPLE__) || defined(__linux__) || defined(_WIN32)
+     brls::DesktopPlatform::GAMEPAD_DB = getConfigDir() + "/gamecontrollerdb.txt";
+ #endif
+@@ -1121,6 +1128,10 @@ void ProgramConfig::init() {
+ std::string ProgramConfig::getHomePath() {
+ #if defined(__SWITCH__)
+     return "/";
++#elif defined(ANDROID)
++    // Android: SDL provides the app's internal storage path
++    const char* path = SDL_AndroidGetInternalStoragePath();
++    return path ? std::string(path) : "/data";
+ #elif defined(_WIN32)
+     return std::string(getenv("HOMEPATH"));
+ #else
+@@ -1135,6 +1146,15 @@ std::string ProgramConfig::getConfigDir() {
+     return "/data/wiliwili";
+ #elif defined(__PSV__)
+     return "ux0:/data/wiliwili";
++#elif defined(ANDROID)
++    // Android: use SDL's internal storage path (app private dir)
++    {
++        const char* path = SDL_AndroidGetInternalStoragePath();
++        if (path != nullptr) {
++            return std::string(path) + "/wiliwili";
++        }
++    }
++    return "/data/data/cn.xfangfang.wiliwili.android/files/wiliwili";
+ #elif defined(IOS)
+     CFURLRef homeURL = CFCopyHomeDirectoryURL();
+     if (homeURL != nullptr) {
+@@ -1183,7 +1203,9 @@ void ProgramConfig::exit(char* argv[]) {
+ #ifdef _WIN32
+     WSACleanup();
+ #endif
+-#ifdef IOS
++#ifdef ANDROID
++    // Android: no execv restart; process is managed by the system
++#elif defined(IOS)
+ #elif defined(PS4)
+ #elif __PSV__
+ #elif defined(__APPLE__) || defined(__linux__) || defined(_WIN32)
+diff --git a/wiliwili/source/utils/version_helper.cpp b/wiliwili/source/utils/version_helper.cpp
+index df1ad61..2f1372d 100644
+--- a/wiliwili/source/utils/version_helper.cpp
++++ b/wiliwili/source/utils/version_helper.cpp
+@@ -33,7 +33,9 @@ APPVersion::APPVersion() {
+ std::string APPVersion::getVersionStr() { return fmt::format("{}.{}.{}", major, minor, revision); }
+ 
+ std::string APPVersion::getPlatform() {
+-#ifdef IOS
++#ifdef ANDROID
++    return "Android";
++#elif defined(IOS)
+     return "iOS";
+ #elif defined(__APPLE__)
+     return "macOS";
