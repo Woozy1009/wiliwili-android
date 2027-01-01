@@ -1,0 +1,10 @@
+# GitHub language detection hints.
+# The bulk of this repo is XML layout resources, SVG icons and PNG fonts for
+# the UI; the actual code is Java (SDL host) plus CMake/Gradle build scripts.
+# Native C++ sources live in the wiliwili/borealis repos linked by app/jni.
+*.xml linguist-detectable=false
+*.svg linguist-detectable=false
+*.png linguist-detectable=false
+*.ttf linguist-detectable=false
+*.gif linguist-detectable=false
+*.json linguist-detectable=false
