@@ -56,7 +56,7 @@ set(WILI_LIBRARY_DIR "${WILI_ROOT}/library")
 # Use mbedTLS 3.6 LTS: curl 8.10's mbedtls.c relies on 3-segment version
 # numbers (>=3.0/>=3.2/>=3.6) and 3.x APIs; mbedTLS 2.28 (2-segment version)
 # makes curl take broken code paths -> mbedtls_ssl_setup BAD_CONFIG (-0x5E80).
-set(MBEDTLS_DIR "D:/DSH/src/mbedtls36" CACHE PATH "" FORCE)
+set(MBEDTLS_DIR "${JNI_DIR}/../../src/mbedtls36" CACHE PATH "" FORCE)
 set(ENABLE_TESTING OFF CACHE BOOL "" FORCE)
 set(ENABLE_PROGRAMS OFF CACHE BOOL "" FORCE)
 set(USE_STATIC_MBEDTLS_LIBRARY ON CACHE BOOL "" FORCE)
@@ -69,7 +69,7 @@ set(MBEDX509_LIBRARY mbedx509 CACHE STRING "" FORCE)
 set(MBEDCRYPTO_LIBRARY mbedcrypto CACHE STRING "" FORCE)
 
 # Point cpr at local curl sources instead of FetchContent download
-set(CURL_DIR "D:/DSH/src/curl" CACHE PATH "" FORCE)
+set(CURL_DIR "${JNI_DIR}/../../src/curl" CACHE PATH "" FORCE)
 
 # --- CA certificates for Android ---
 # curl's "auto" CA detection is skipped when cross-compiling

@@ -14,3 +14,6 @@ local.properties
 Thumbs.db
 # local baseline snapshots (not distributed)
 backup/
+
+# Upstream C++ source (linked via app/jni junctions); managed outside git
+/src/

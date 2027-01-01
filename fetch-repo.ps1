@@ -1,4 +1,4 @@
-# 自动重试克隆 wiliwili(yoga 分支)与 borealis(wiliwili 分支)
+﻿# 自动重试克隆 wiliwili(yoga 分支)�?borealis(wiliwili 分支)
 # 用法: powershell -ExecutionPolicy Bypass -File fetch-repo.ps1
 $ErrorActionPreference = 'Continue'
 $env:GIT_SSL_NO_VERIFY = '1'
@@ -6,15 +6,15 @@ $env:GIT_SSL_NO_VERIFY = '1'
 $repos = @(
     @{
         url  = 'https://github.com/xfangfang/wiliwili.git'
-        dest = 'D:\DSH\src\wiliwili'
+        dest = 'D:\DSH\wiliwili-android\src\wiliwili'
         args = @('clone', '--depth', '1', '--branch', 'yoga', '--single-branch', '--no-recurse-submodules')
-        marker = 'D:\DSH\src\wiliwili\CMakeLists.txt'
+        marker = 'D:\DSH\wiliwili-android\src\wiliwili\CMakeLists.txt'
     },
     @{
         url  = 'https://github.com/xfangfang/borealis.git'
-        dest = 'D:\DSH\src\borealis'
+        dest = 'D:\DSH\wiliwili-android\src\borealis'
         args = @('clone', '--depth', '1', '--branch', 'wiliwili', '--single-branch', '--no-recurse-submodules')
-        marker = 'D:\DSH\src\borealis\CMakeLists.txt'
+        marker = 'D:\DSH\wiliwili-android\src\borealis\CMakeLists.txt'
     }
 )
 

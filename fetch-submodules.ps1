@@ -1,6 +1,6 @@
-# Clone third-party submodules needed by wiliwili (shallow, with retries)
+﻿# Clone third-party submodules needed by wiliwili (shallow, with retries)
 $env:GIT_SSL_NO_VERIFY = '1'
-$base = 'D:\DSH\src\wiliwili\library'
+$base = 'D:\DSH\wiliwili-android\src\wiliwili\library'
 
 $repos = @(
     @{ path = 'borealis';         url = 'https://github.com/xfangfang/borealis.git';        branch = 'wiliwili' },
@@ -20,8 +20,8 @@ foreach ($repo in $repos) {
         continue
     }
     # reuse borealis cloned by fetch-repo.ps1 via junction
-    if ($repo.path -eq 'borealis' -and (Test-Path 'D:\DSH\src\borealis\CMakeLists.txt')) {
-        New-Item -ItemType Junction -Path $dest -Target 'D:\DSH\src\borealis' -ErrorAction SilentlyContinue | Out-Null
+    if ($repo.path -eq 'borealis' -and (Test-Path 'D:\DSH\wiliwili-android\src\borealis\CMakeLists.txt')) {
+        New-Item -ItemType Junction -Path $dest -Target 'D:\DSH\wiliwili-android\src\borealis' -ErrorAction SilentlyContinue | Out-Null
         if (Test-Path (Join-Path $dest 'CMakeLists.txt')) { Write-Host "JUNCTION borealis"; continue }
     }
     $attempt = 0
