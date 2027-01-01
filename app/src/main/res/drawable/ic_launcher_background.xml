@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <!-- Pink sampled from the icon's outer edge so the launcher-visible rim
+         blends seamlessly with the icon body (no visible seam). -->
+    <solid android:color="#FF5088" />
+</shape>

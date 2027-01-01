@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- borealis 深色主题背景色 nvgRGB(45,45,45) = #2D2D2D，用作自适应图标背景 -->
+    <color name="wiliwili_bg">#2D2D2D</color>
+</resources>
